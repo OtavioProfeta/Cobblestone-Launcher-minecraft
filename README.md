@@ -12,7 +12,7 @@ This launcher is merely a third-party tool to facilitate the management of local
 
 Generate executable .jar:
 ```bash
-  javac *.java
+  javac --release 11 -encoding UTF-8 *.java
   cfm Launcher.jar manifest.txt *.class resource/
 ```
 

@@ -214,7 +214,7 @@ public class MinecraftLauncher extends JFrame {
         String selected = getSelectedVersion(); // preserve current selection
         cboVersion.removeAllItems();
 
-        File versionsDir = new File(resolveEnvVars(txtGameDir.getText()), "versions");
+        File versionsDir = new File(LaunchConfig.resolveEnvVars(txtGameDir.getText()), "versions");
         if (versionsDir.exists()) {
             File[] dirs = versionsDir.listFiles(File::isDirectory);
             if (dirs != null) {
@@ -233,14 +233,6 @@ public class MinecraftLauncher extends JFrame {
     private String getSelectedVersion() {
         Object sel = cboVersion != null ? cboVersion.getSelectedItem() : null;
         return sel != null ? sel.toString().trim() : "";
-    }
-
-    /** Resolves %APPDATA% in a path string (Windows). */
-    private String resolveEnvVars(String path) {
-        if (path.toUpperCase().contains("%APPDATA%")) {
-            path = path.replace("%APPDATA%", System.getenv("APPDATA"));
-        }
-        return path;
     }
 
     // ==========================================
@@ -327,7 +319,7 @@ public class MinecraftLauncher extends JFrame {
     // FILE CHOOSERS
     // ==========================================
     private void openInstallDir() {
-        String path = resolveEnvVars(txtGameDir.getText().trim());
+        String path = LaunchConfig.resolveEnvVars(txtGameDir.getText().trim());
         File dir = new File(path);
         if (!dir.isDirectory()) {
             showError("Diretório não encontrado:\n" + path, "Erro");
@@ -353,9 +345,12 @@ public class MinecraftLauncher extends JFrame {
 
     private void browseJavaFile(JTextField target) {
         JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Selecione o executável do Java (javaw.exe)");
+        chooser.setDialogTitle("Selecione o executável do Java ("
+                + (LaunchConfig.IS_WINDOWS ? "javaw.exe" : "bin/java") + ")");
         chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-        chooser.setFileFilter(new FileNameExtensionFilter("Executáveis (*.exe)", "exe"));
+        if (LaunchConfig.IS_WINDOWS) {
+            chooser.setFileFilter(new FileNameExtensionFilter("Executáveis (*.exe)", "exe"));
+        }
         applyInitialDir(chooser, target.getText());
         if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             target.setText(chooser.getSelectedFile().getAbsolutePath());
@@ -364,7 +359,7 @@ public class MinecraftLauncher extends JFrame {
 
     private void applyInitialDir(JFileChooser chooser, String path) {
         if (path == null || path.isEmpty()) return;
-        File f = new File(resolveEnvVars(path));
+        File f = new File(LaunchConfig.resolveEnvVars(path));
         chooser.setCurrentDirectory(f.isDirectory() ? f : f.getParentFile());
     }
 

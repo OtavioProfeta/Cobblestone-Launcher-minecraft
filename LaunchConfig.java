@@ -24,6 +24,10 @@ public class LaunchConfig {
 
     private static final String CONFIG_FILE = "launcher_profiles.json";
 
+    private static final String OS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+    public static final boolean IS_WINDOWS = OS.startsWith("windows");
+    public static final boolean IS_MAC     = OS.startsWith("mac");
+
     private String username;
     private String version;
     private String gameDir;
@@ -41,12 +45,20 @@ public class LaunchConfig {
     // ==========================================
     public LaunchConfig() {
         this.username           = "Jogador";
-        this.gameDir            = System.getenv("APPDATA") + "\\.minecraft";
+        this.gameDir            = defaultGameDir();
         this.ram                = "4G";
-        this.javaExe            = "javaw.exe";
+        this.javaExe            = IS_WINDOWS ? "javaw.exe" : "java";
         this.version            = "";
         this.selectedProfileKey = "";
         this.root               = buildDefaultRoot();
+    }
+
+    /** The folder used by the official launcher on each system. */
+    private static String defaultGameDir() {
+        String home = System.getProperty("user.home");
+        if (IS_WINDOWS) return path(System.getenv("APPDATA"), ".minecraft");
+        if (IS_MAC)     return path(home, "Library", "Application Support", "minecraft");
+        return path(home, ".minecraft");
     }
 
     private Map<String, Object> buildDefaultRoot() {
@@ -60,13 +72,24 @@ public class LaunchConfig {
     }
 
     // ==========================================
-    // RESOLVED GAME DIR
+    // PATHS
     // ==========================================
-    public String getResolvedGameDir() {
-        String dir = gameDir;
-        if (dir.toUpperCase().contains("%APPDATA%")) {
-            dir = dir.replace("%APPDATA%", System.getenv("APPDATA"));
+    /** Joins path parts with the separator of the current system. */
+    static String path(String... parts) {
+        return String.join(File.separator, parts);
+    }
+
+    /** Resolves %APPDATA% in a path string (only exists on Windows). */
+    static String resolveEnvVars(String path) {
+        String appData = System.getenv("APPDATA");
+        if (appData != null && path.toUpperCase().contains("%APPDATA%")) {
+            path = path.replace("%APPDATA%", appData);
         }
+        return path;
+    }
+
+    public String getResolvedGameDir() {
+        String dir = resolveEnvVars(gameDir);
         File base = new File(dir);
         if (!base.getName().equalsIgnoreCase(".minecraft") && new File(base, ".minecraft").exists()) {
             base = new File(base, ".minecraft");
