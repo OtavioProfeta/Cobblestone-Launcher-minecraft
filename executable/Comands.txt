@@ -1,5 +1,5 @@
 Generate executable .jar:
-javac *.java
+javac --release 11 -encoding UTF-8 *.java
 
 "C:\Program Files\Java\jdk-26.0.1\bin\jar.exe" cfm Launcher.jar manifest.txt *.class resource/
 

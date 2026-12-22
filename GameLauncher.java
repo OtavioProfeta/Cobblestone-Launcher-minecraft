@@ -24,7 +24,7 @@ public class GameLauncher {
         VersionAnalyzer analyzer = new VersionAnalyzer(mcFolder, version);
         if (!analyzer.isValid()) {
             return "Arquivo JSON da versão não encontrado:\n"
-                 + mcFolder + "\\versions\\" + version + "\\" + version + ".json";
+                 + LaunchConfig.path(mcFolder, "versions", version, version + ".json");
         }
 
         List<String> command = buildCommand(mcFolder, version, analyzer);
@@ -40,7 +40,7 @@ public class GameLauncher {
         String mainClass   = analyzer.getMainClass();
         String baseVersion = analyzer.getInheritsFrom() != null ? analyzer.getInheritsFrom() : version;
         // Native libraries live next to the version JAR of the base game
-        String nativeDir   = mcFolder + "\\versions\\" + baseVersion + "\\" + baseVersion;
+        String nativeDir   = LaunchConfig.path(mcFolder, "versions", baseVersion, baseVersion);
 
         // -- Java executable
         cmd.add(config.getJavaExe());
@@ -49,6 +49,9 @@ public class GameLauncher {
         cmd.add("-Xmx" + config.getRam());
         cmd.add("-Xss1M");
         cmd.add("-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump");
+
+        // -- macOS: LWJGL 3 (1.13+) only opens its window from the first thread
+        if (LaunchConfig.IS_MAC && analyzer.usesLwjgl3()) cmd.add("-XstartOnFirstThread");
 
         // -- Native library paths
         cmd.add("-Djava.library.path="                        + nativeDir);
@@ -143,7 +146,7 @@ public class GameLauncher {
         cmd.add("--username");    cmd.add(config.getUsername());
         cmd.add("--version");     cmd.add(version);
         cmd.add("--gameDir");     cmd.add(mcFolder);
-        cmd.add("--assetsDir");   cmd.add(mcFolder + "\\assets");
+        cmd.add("--assetsDir");   cmd.add(LaunchConfig.path(mcFolder, "assets"));
         cmd.add("--assetIndex");  cmd.add(assetIndex);
         cmd.add("--accessToken"); cmd.add("0");
         cmd.add("--clientId");    cmd.add("0");

@@ -77,6 +77,7 @@ public class VersionAnalyzer {
     private String     mainClass;
     private String     inheritsFrom;
     private LoaderType loaderType = LoaderType.UNKNOWN;
+    private boolean    lwjgl3;
 
     private final List<String> tweakers  = new ArrayList<>();
     private final List<String> classpath = new ArrayList<>();
@@ -116,6 +117,7 @@ public class VersionAnalyzer {
         if (baseJson != null) extractMavenCoords(baseJson, allCoords);
 
         loaderType = detectLoaderType(allCoords);
+        lwjgl3     = allCoords.stream().anyMatch(c -> c.startsWith("org.lwjgl:lwjgl:3"));
 
         extractTweakers(versionJson);
         if (baseJson != null) extractTweakers(baseJson);
@@ -166,7 +168,7 @@ public class VersionAnalyzer {
         for (String coord : allCoords) {
             String rel = mavenToRelPath(coord);
             if (rel == null) continue;
-            File jar = new File(minecraftFolder + "\\libraries\\" + rel.replace('/', '\\'));
+            File jar = new File(LaunchConfig.path(minecraftFolder, "libraries", rel));
             if (jar.exists()) addToClasspath(jar.getAbsolutePath());
         }
 
@@ -174,11 +176,11 @@ public class VersionAnalyzer {
         //    Fabric/Quilt sometimes ship extra JARs that are not listed by maven coord.
         switch (loaderType) {
             case FABRIC:
-                scanLibraryDir("net\\fabricmc");
-                scanLibraryDir("net\\irismc");   // Iris shaders
+                scanLibraryDir("net/fabricmc");
+                scanLibraryDir("net/irismc");   // Iris shaders
                 break;
             case QUILT:
-                scanLibraryDir("org\\quiltmc");
+                scanLibraryDir("org/quiltmc");
                 break;
             default:
                 break;
@@ -187,23 +189,23 @@ public class VersionAnalyzer {
         // 3. For versions with inheritsFrom, the version JAR of the modded layer (Fabric, Forge…)
         //    must be on the classpath before the base game JAR.
         if (inheritsFrom != null && !inheritsFrom.isEmpty()) {
-            File modJar = new File(minecraftFolder + "\\versions\\" + version + "\\" + version + ".jar");
+            File modJar = new File(LaunchConfig.path(minecraftFolder, "versions", version, version + ".jar"));
             if (modJar.exists()) addToClasspath(modJar.getAbsolutePath());
 
             // Some Fabric / Iris installs also drop extra JARs directly in the version folder
             if (loaderType == LoaderType.FABRIC || loaderType == LoaderType.QUILT) {
-                collectJarsRecursively(new File(minecraftFolder + "\\versions\\" + version));
+                collectJarsRecursively(new File(LaunchConfig.path(minecraftFolder, "versions", version)));
             }
         }
 
         // 4. The actual Minecraft client JAR always goes last
         String gameVersion = (inheritsFrom != null && !inheritsFrom.isEmpty()) ? inheritsFrom : version;
-        File gameJar = new File(minecraftFolder + "\\versions\\" + gameVersion + "\\" + gameVersion + ".jar");
+        File gameJar = new File(LaunchConfig.path(minecraftFolder, "versions", gameVersion, gameVersion + ".jar"));
         if (gameJar.exists()) addToClasspath(gameJar.getAbsolutePath());
     }
 
     private void scanLibraryDir(String subPath) {
-        File root = new File(minecraftFolder + "\\libraries\\" + subPath);
+        File root = new File(LaunchConfig.path(minecraftFolder, "libraries", subPath));
         if (root.exists() && root.isDirectory()) collectJarsRecursively(root);
     }
 
@@ -261,7 +263,7 @@ public class VersionAnalyzer {
     // ASSET INDEX DISCOVERY
     // ==========================================
     public String discoverAssetIndex() {
-        File indexesDir = new File(minecraftFolder + "\\assets\\indexes");
+        File indexesDir = new File(LaunchConfig.path(minecraftFolder, "assets", "indexes"));
         if (!indexesDir.exists() || !indexesDir.isDirectory()) return "legacy";
 
         File[] jsonFiles = indexesDir.listFiles((d, n) -> n.endsWith(".json"));
@@ -287,7 +289,7 @@ public class VersionAnalyzer {
     // JSON / FILE HELPERS
     // ==========================================
     private String jsonPath(String ver) {
-        return minecraftFolder + "\\versions\\" + ver + "\\" + ver + ".json";
+        return LaunchConfig.path(minecraftFolder, "versions", ver, ver + ".json");
     }
 
     private String readFile(String path) {
@@ -337,9 +339,10 @@ public class VersionAnalyzer {
     public String     getMainClass()       { return mainClass != null ? mainClass : VANILLA_MAIN; }
     public String     getInheritsFrom()    { return inheritsFrom; }
     public LoaderType getLoaderType()      { return loaderType; }
+    public boolean    usesLwjgl3()         { return lwjgl3; }
     public List<String> getTweakers()      { return Collections.unmodifiableList(tweakers); }
     public List<String> getClasspath()     { return Collections.unmodifiableList(classpath); }
-    public String     getFinalClasspath()  { return String.join(";", classpath); }
+    public String     getFinalClasspath()  { return String.join(File.pathSeparator, classpath); }
 
     /** Returns true when the version JSON file actually exists on disk. */
     public boolean isValid() {
