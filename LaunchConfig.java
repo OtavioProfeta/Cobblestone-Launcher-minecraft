@@ -12,6 +12,7 @@ import java.util.*;
  *   root.selectedProfile          → selectedProfileKey (key inside "profiles" object)
  *   root.settings.username        → username
  *   root.settings.ram             → ram
+ *   root.settings.theme           → darkTheme ("dark" / "light")
  *   profile.lastVersionId         → version
  *   profile.gameDir               → gameDir
  *   profile.javaDir               → javaExe
@@ -28,6 +29,7 @@ public class LaunchConfig {
     private String gameDir;
     private String ram;
     private String javaExe;
+    private boolean darkTheme = true;
 
     // Full parsed JSON tree — preserved across load/save so we never lose
     // profiles or fields we don't manage.
@@ -103,6 +105,7 @@ public class LaunchConfig {
             Map<String, Object> settings = (Map<String, Object>) settingsRaw;
             if (settings.get("username") instanceof String) config.username = (String) settings.get("username");
             if (settings.get("ram")      instanceof String) config.ram      = (String) settings.get("ram");
+            config.darkTheme = !"light".equals(settings.get("theme"));
         }
 
         // Per-profile fields: version, gameDir, javaExe
@@ -162,7 +165,21 @@ public class LaunchConfig {
         profile.put("gameDir", gameDir);
         profile.put("javaDir", javaExe);
 
-        // Serialize and write
+        write();
+    }
+
+    /** Persists only the theme; every other setting stays as it is on disk. */
+    @SuppressWarnings("unchecked")
+    public void saveTheme(boolean dark) {
+        darkTheme = dark;
+        Map<String, Object> settings = (Map<String, Object>) root.computeIfAbsent(
+                "settings", k -> new LinkedHashMap<String, Object>());
+        settings.put("theme", dark ? "dark" : "light");
+        write();
+    }
+
+    /** Serializes the full JSON tree to disk. */
+    private void write() {
         try (Writer writer = new OutputStreamWriter(
                 new FileOutputStream(CONFIG_FILE), StandardCharsets.UTF_8)) {
             writer.write(toJson(root, 0));
@@ -354,6 +371,8 @@ public class LaunchConfig {
 
     public String getRam() { return ram; }
     public void setRam(String v) { this.ram = v; }
+
+    public boolean isDarkTheme() { return darkTheme; }
 
     public String getJavaExe() { return javaExe; }
     public void setJavaExe(String v) { this.javaExe = v; }

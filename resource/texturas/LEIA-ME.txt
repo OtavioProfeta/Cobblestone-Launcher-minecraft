@@ -1,0 +1,19 @@
+Todas as texturas estão em 1x. Amplie só em escala inteira, com vizinho mais próximo (sem suavização).
+
+ESCALA (E)
+E = o maior número inteiro, no mínimo 1, em que a interface inteira cabe na janela:
+E = max(1, min(piso(largura / 300), piso(altura / 230)))
+Exemplos (área interna da janela): 944x522 -> E=2 | 1280x720 -> E=3 | 1920x1008 -> E=4
+Recalcule E sempre que a janela mudar de tamanho.
+
+FUNDO
+terra_escura.png (16x16): repetir lado a lado, cada bloco com 32*E px. Nunca esticar.
+terra.png: a mesma textura sem escurecer.
+
+PAINEL (18x18): cantos fixos de 7 px da textura = 7*E px na tela.
+BOTÕES E CAMPOS (12x12): cantos fixos de 4 px da textura = 4*E px na tela.
+Só as bordas e o meio esticam; os cantos nunca.
+granulado.png (32x32): repetir por cima do botão, com 32*E px.
+
+TEXTO
+Tamanho da fonte = 9*E px. Sombra deslocada E px para a direita e para baixo.
