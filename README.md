@@ -1,5 +1,5 @@
 <p align="center">
-<img src="resource/images/Global-Header_MCCB-Logo.png">
+<img src="resource/images/cobblestone_logo.png" alt="Cobblestone">
 </p>
 
 ## Legal Notice
@@ -48,7 +48,7 @@ This is only the minimum to open the launcher. The game itself runs on the Java 
 1. Download the latest version from the [Releases](https://github.com/OtavioProfeta/Minecraft-Launcher-offline/releases) page.
 
 2. Open the launcher:
-   - **Windows:** extract the downloaded file and run `Minecraft Launcher.exe`. Keep the `runtime` folder that comes with it next to the `.exe`.
+   - **Windows:** extract the downloaded file and run `Cobblestone Launcher.exe`. Keep the `runtime` folder that comes with it next to the `.exe`.
    - **Linux and macOS:** open a terminal in the folder of the downloaded file and run it, using the name of your file:
      ```bash
      java -jar Launcher.jar

@@ -223,27 +223,18 @@ final class PixelUI {
     /** Draws an image as large as fits, centered, keeping its proportions. */
     static class Logo extends JComponent {
         private final Image source;
-        private Image scaled;
-        private int   scaledWidth;
 
         Logo(URL url) { source = new ImageIcon(url).getImage(); }
 
         @Override protected void paintComponent(Graphics g) {
-            double ratio = Math.min((double) getWidth()  / source.getWidth(null),
-                                    (double) getHeight() / source.getHeight(null));
-            int w = (int) Math.round(source.getWidth(null)  * ratio);
-            int h = (int) Math.round(source.getHeight(null) * ratio);
-            if (w <= 0 || h <= 0) return;
-
-            // Resample at the monitor's real resolution (Windows display scaling)
-            double dpi = ((Graphics2D) g).getTransform().getScaleX();
-            int deviceWidth = (int) Math.round(w * dpi);
-            if (scaled == null || scaledWidth != deviceWidth) {
-                scaledWidth = deviceWidth;
-                scaled = new ImageIcon(source.getScaledInstance(
-                        deviceWidth, (int) Math.round(h * dpi), Image.SCALE_SMOOTH)).getImage();
-            }
-            g.drawImage(scaled, (getWidth() - w) / 2, (getHeight() - h) / 2, w, h, null);
+            // Pixel art: whole-number zoom only, without smoothing
+            int zoom = Math.max(1, Math.min(getWidth()  / source.getWidth(null),
+                                            getHeight() / source.getHeight(null)));
+            int w = source.getWidth(null)  * zoom;
+            int h = source.getHeight(null) * zoom;
+            ((Graphics2D) g).setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                                              RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g.drawImage(source, (getWidth() - w) / 2, (getHeight() - h) / 2, w, h, null);
         }
     }
 
