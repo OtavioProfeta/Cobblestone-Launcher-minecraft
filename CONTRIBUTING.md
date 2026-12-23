@@ -1,4 +1,4 @@
-# Contributing to Minecraft Launcher
+# Contributing to Cobblestone Launcher
 
 ## How to Contribute
 

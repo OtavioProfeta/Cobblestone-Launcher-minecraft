@@ -18,9 +18,10 @@ public class MinecraftLauncher extends JFrame {
     // ==========================================
     // RESOURCES
     // ==========================================
-    private static final String BACKGROUND_RESOURCE = "resource/images/minecraft_caves_2560x1440.png";
-    private static final String LOGO_RESOURCE       = "resource/images/Global-Header_MCCB-Logo.png";
-    private static final String ICON_RESOURCE       = "resource/images/icon_64x64.png";
+    private static final String BACKGROUND_RESOURCE = "resource/texturas/bloco_tijolos_escura.png";
+    private static final String LOGO_RESOURCE       = "resource/texturas/logo.png";
+    private static final String ICON_RESOURCE       = "resource/images/icon_%1$dx%1$d.png";
+    private static final int[]  ICON_SIZES          = {16, 24, 32, 48, 64, 128, 256};
     private static final String FONT_RESOURCE       = "resource/fonts/Minecraft.otf";
     private static final String FONT_BOLD_RESOURCE       = "resource/fonts/Minecraft-Bold.otf";
 
@@ -87,13 +88,18 @@ public class MinecraftLauncher extends JFrame {
     // WINDOW SETUP
     // ==========================================
     private void setupWindow() {
-        setTitle("Minecraft Launcher");
+        setTitle("Cobblestone Launcher");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(960, 560);
         setLocationRelativeTo(null);
 
-        URL iconUrl = getClass().getResource(ICON_RESOURCE);
-        if (iconUrl != null) setIconImage(new ImageIcon(iconUrl).getImage());
+        // Each size has its own drawing: the system picks the closest one
+        java.util.List<Image> icons = new java.util.ArrayList<>();
+        for (int size : ICON_SIZES) {
+            URL iconUrl = getClass().getResource(String.format(ICON_RESOURCE, size));
+            if (iconUrl != null) icons.add(new ImageIcon(iconUrl).getImage());
+        }
+        setIconImages(icons);
     }
 
     private void buildUI() {
@@ -275,6 +281,8 @@ public class MinecraftLauncher extends JFrame {
     // ==========================================
     // UI COMPONENT FACTORIES
     // ==========================================
+    private static final int BLOCK_SIZE = 32; // side of one background block, before scaling
+
     private Image backgroundImage;
 
     private JPanel createBackgroundPanel() {
@@ -293,8 +301,14 @@ public class MinecraftLauncher extends JFrame {
                 }
                 Graphics2D g2 = (Graphics2D) g;
                 if (backgroundImage != null) {
-                    g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-                    g2.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+                    // Repeats the block instead of stretching it, so the pixels stay sharp
+                    g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+                    int block = BLOCK_SIZE * scale;
+                    for (int y = 0; y < getHeight(); y += block) {
+                        for (int x = 0; x < getWidth(); x += block) {
+                            g2.drawImage(backgroundImage, x, y, block, block, this);
+                        }
+                    }
                 } else {
                     g2.setColor(new Color(20, 20, 20));
                     g2.fillRect(0, 0, getWidth(), getHeight());
@@ -306,7 +320,7 @@ public class MinecraftLauncher extends JFrame {
 
     private JComponent createLogo() {
         URL logoUrl = getClass().getResource(LOGO_RESOURCE);
-        return logoUrl != null ? new PixelUI.Logo(logoUrl) : new PixelUI.Label("MINECRAFT LAUNCHER");
+        return logoUrl != null ? new PixelUI.Logo(logoUrl) : new PixelUI.Label("COBBLESTONE");
     }
 
     private JButton createButton(String text, java.awt.event.ActionListener action) {
