@@ -3,13 +3,12 @@
 </p>
 
 ## Legal Notice
-**This launcher is intended only for Minecraft Java Edition.**
 
-This project is NOT affiliated with, endorsed, or sponsored by Mojang Studios or Microsoft.
-"Minecraft" is a registered trademark of Mojang Studios.
-This launcher is merely a third-party tool to facilitate the management of local Minecraft Java Edition installations.
+**NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
-It is still recommended that you have an original Minecraft Java Edition license from Mojang!
+**You must own a legitimate copy of Minecraft: Java Edition to use this launcher.** It is a lightweight, offline option for players who already own the game. It does not provide, download or unlock any game files, and it does not support piracy.
+
+This launcher is a third-party tool to manage local Minecraft: Java Edition installations. "Minecraft" is a registered trademark of Mojang Studios.
 
 ## Requirements
 
